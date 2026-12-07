@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOM GET THE CAMERA | NightRoot</title>
+<style>
+:root{--bg:#0a0d12;--bar:#0e131a;--line:#1c2530;--text:#e8eef5;--accent:#2de37e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.3px}
+header span{color:var(--accent);font-size:13px}
+#pages{max-width:900px;margin:0 auto;padding:16px 10px 40px;display:flex;flex-direction:column;gap:14px}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#0a0d12}
+#status{text-align:center;padding:40px 16px;color:#8a97a6}
+</style>
+</head>
+<body>
+<header><h1>MOM GET THE CAMERA</h1><span id="count"></span></header>
+<main id="pages"><div id="status">جاري تحميل الملف...</div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const PDF_URL = "mom-get-the-camera.pdf";
+const box = document.getElementById("pages");
+const status = document.getElementById("status");
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+(async () => {
+  try {
+    const pdf = await pdfjsLib.getDocument(PDF_URL).promise;
+    document.getElementById("count").textContent = pdf.numPages + " صفحات";
+    status.remove();
+    const scale = Math.min(2.5, (window.devicePixelRatio || 1) * 1.6);
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const vp = page.getViewport({ scale });
+      const c = document.createElement("canvas");
+      c.width = vp.width; c.height = vp.height;
+      box.appendChild(c);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    }
+  } catch (e) {
+    status.textContent = "تعذر عرض الملف. تأكد أن mom-get-the-camera.pdf موجود بجانب index.html.";
+  }
+})();
+</script>
+</body>
+</html>
